@@ -7,6 +7,7 @@ An elegant, lightweight security tarpit and analytics dashboard built for Debian
 * **Low Overhead:** Seamlessly redirects bad actors using custom Apache rewrite definitions.
 * **Telemetry Tracking:** Hooks directly into Apache environmental variables to tag requests dynamically.
 * **Live Dashboard:** Generates clean analytics reports detailing attack velocities, targeted paths, and geographical origins.
+* **Humorous Entrapment:** Delivers an infinite, recursive stream of Rick Astley’s classic lyrics to bog down malicious scanners.
 
 ## 📦 Repository Structure
 * `TarPit.php` — The core engine that holds malicious connections open, wasting threat actor resources.
