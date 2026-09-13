@@ -28,27 +28,9 @@
 		.text-right { text-align: right; }
         .badge { background: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
 
-.tarpit-banner {
-  position: relative;
-  text-align: center;
-  color: #e0d7c6;
-  font-family: 'Orbitron', sans-serif;
-}
-
-.tarpit-banner img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.tarpit-banner h1 {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 2.5rem;
-  text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
-}
+		.tarpit-banner { position: relative; text-align: center; color: #e0d7c6; font-family: 'Orbitron', sans-serif; }
+		.tarpit-banner img { width: 100%; height: auto; display: block; }
+		.tarpit-banner h1 { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); font-size: 2.5rem; text-shadow: 2px 2px 6px rgba(0,0,0,0.6); }
 
     </style>
 </head>
@@ -77,6 +59,7 @@ if (file_exists('/var/www/html/.Data/TarPit_Durations.json')) {
 $entries = [];
 
 $active_filter = isset($_GET['site']) ? trim($_GET['site']) : 'all';
+$bad_bots = isset($_GET['BadBots']) ? trim($_GET['BadBots']) : '';
 $available_hosts = [];
 
 // Aggregation structures
@@ -109,6 +92,11 @@ if (file_exists($log_file)) {
 					$data['duration_seconds'] = $durationIndex[$data["session_id"]] ?? null; 
 				} 
 			}
+
+			$referrer = $data['referrer'] ?? 'Unknown';
+			if ($bad_bots == 'BadBots' &&  $referrer !== "Bad Bot") {
+                continue;
+            }
 
             $host = $data['host'] ?? 'Unknown';
             if (!in_array($host, $available_hosts)) {
@@ -204,7 +192,11 @@ $recent_hits = array_slice(array_reverse($entries), 0, 300);
                     </option>
                 <?php endforeach; ?>
             </select>
-        </form>
+			<label title="Bad bots are automated scripts that scrape data, spam forms that have tried 10 times in the last 5 minutes." style="margin-left: 1rem; color: #94a3b8; cursor: help;">
+				<input type="checkbox" name="BadBots" value="BadBots" onchange="this.form.submit()" <?= $bad_bots === 'BadBots' ? 'checked' : '' ?>>
+				Filter For Bad Bots 🤖🏴‍☠️
+			</label>
+		</form>
 		<!-- Clear Filter Button -->
 		<?php if ($active_filter !== 'all'): ?>
 			<a href="?" style="background: #334155; color: #e2e8f0; text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.9rem; border: 1px solid #475569; transition: background 0.2s;" onmouseover="this.style.background='#475569'" onmouseout="this.style.background='#334155'">
@@ -212,15 +204,15 @@ $recent_hits = array_slice(array_reverse($entries), 0, 300);
 			</a>
 		<?php endif; ?>
 	</div>
-<header class="tarpit-banner">
-  <img 
-    src="TarPitBanner.png"
-    srcset="TarPitBanner.png 1200w, TarPitBanner.png 1920w"
-    sizes="100vw"
-    loading="lazy"
-    alt="A panoramic alien landscape with a cute explorer droid and an oxidized sign in the foreground, fading into a tarpit horizon with subtle holographic hazard overlays."
-  >
-</header>
+	<header class="tarpit-banner">
+	  <img 
+		src="TarPitBanner.png"
+		srcset="TarPitBanner.png 1200w, TarPitBanner.png 1920w"
+		sizes="100vw"
+		loading="lazy"
+		alt="A panoramic alien landscape with a cute explorer droid and an oxidized sign in the foreground, fading into a tarpit horizon with subtle holographic hazard overlays."
+	  >
+	</header>
 
     <div class="grid">
         <div class="card">
@@ -281,7 +273,10 @@ $recent_hits = array_slice(array_reverse($entries), 0, 300);
                         <td><?= htmlspecialchars($hit['timestamp']) ?></td>
                         <td><small><?= htmlspecialchars($hit['host']) ?></small></td>
                         <td><span class="badge"><?= htmlspecialchars(explode('?', $hit['request'] ?? '/')[0]) ?></span></td>
-                        <td><code><?= htmlspecialchars($hit['ip_address']) ?></code></td>
+                        <td>
+							<code><?= htmlspecialchars($hit['ip_address']) ?></code>
+							<?php if ( $hit['referrer'] == "Bad Bot" ) { echo "🤖🕷️"; } ?>
+						</td>
                         <td><?= htmlspecialchars(($hit['city'] ?? '') . ', ' . ($hit['country'] ?? '') . ' (' . ($hit['isp'] ?? '') . ')') ?></td>
 						<td class="text-right"><?php
 							if ( array_key_exists('duration_seconds',$hit) ) {
@@ -432,7 +427,7 @@ $recent_hits = array_slice(array_reverse($entries), 0, 300);
                         const clickedHost = chart.data.labels[index];
                         
                         // Redirect and apply the site filter natively
-                        window.location.href = '?site=' + encodeURIComponent(clickedHost);
+                        window.location.href = '?site=' + encodeURIComponent(clickedHost) + '&BadBots=<?= $bad_bots ?>';
                     }
                 },
                 plugins: {

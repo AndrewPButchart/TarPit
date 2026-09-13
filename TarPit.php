@@ -246,6 +246,15 @@ if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
     $subnet = $ip_parts[0] . '.' . $ip_parts[1] . '.' . $ip_parts[2];
 }
 
+# Save in shared memory that this subnet is bad news
+$cache_key = "tarpit_404_count_" . $subnet;
+$time_window = 60;
+if (function_exists('apcu_exists')) {
+    if ( ! apcu_exists($cache_key)) {
+        apcu_store($cache_key, 99, $time_window);
+    }
+}
+
 $country = 'UNKNOWN';
 $city = 'UNKNOWN';
 $isp = 'UNKNOWN';
@@ -289,6 +298,7 @@ $logData = [
     'session_id'     => $uniqueSessionId,
     'host'           => $_SERVER["HTTP_HOST"] ?? 'UNKNOWN',
     'referrer'       => $_SERVER["HTTP_REFERER"] ?? 'UNKNOWN',
+	'referrer'       => $tarpit_reason ?? ($_SERVER["HTTP_REFERER"] ?? 'UNKNOWN'),
     'request'        => $_SERVER["REQUEST_URI"] ?? 'UNKNOWN',
     'timestamp'      => date('Y-m-d H:i:s'),
     'subnet'         => $subnet,
@@ -304,11 +314,11 @@ $logData = [
 $logLine = json_encode($logData) . PHP_EOL;
 file_put_contents($logFile, $logLine, FILE_APPEND | LOCK_EX);
 
-#echo '/var/www/html/.Data/TarPit/' . $subnet . '.json';
-
-if ( ! file_exists('/var/www/html/.Data/TarPit/' . $subnet . '.json' )) {
+if ( !file_exists('/var/www/html/.Data/TarPit/' . $subnet . '.json' )) {
 	file_put_contents('/var/www/html/.Data/TarPit/' . $subnet . '.json', $logLine);
 }
+
+#echo '/var/www/html/.Data/TarPit/' . $subnet . '.json';
 
 # OPTIONAL DETAIL LOGGING TO FIND MALFORMED HEADERS
 #$logText="SERVER\n";
