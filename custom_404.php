@@ -47,6 +47,9 @@ if (function_exists('apcu_exists')) {
         $current_hits = apcu_inc($cache_key);
 		#echo "Current Hits: " . $current_hits . "<br />";
         if ($current_hits >= $max_hits) {
+			if (function_exists('apache_setenv')) {
+				apache_setenv('tarpit', '1');
+			}
 			$tarpit_reason="Bad Bot";
             include('/var/www/html/TarPit.php');
             exit;

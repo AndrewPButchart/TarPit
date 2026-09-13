@@ -1,85 +1,93 @@
-# 🦊 Apache2 Threat Intel TarPit: Stateful Scraper Exhaustion Engine
+# 🦊 Apache2 TarPit — Stateful Scraper Exhaustion Engine
 
-An elegant, high-performance, active cyber defense tarpit and telemetry dashboard engineered for Debian systems running Apache2. 
+A lightweight active-defense tool for Debian/Apache2 servers. Instead of relying on static blocklists, it watches request behavior in real time and drops scanners into a slow, resource-draining loop — while legitimate traffic is untouched and your origin server stays completely unaffected.
 
-Unlike traditional static security tools that rely on constantly outdated pattern lists, this system utilizes an **in-memory circuit breaker pattern** via PHP pooled memory (`APCu`) to monitor visitor behavior in real time. If a client exhibits scanning behavior, the system dynamically drops them into a resource-exhausting, low-overhead loop—wasting their runtime engine execution cycles while keeping your origin server completely safe.
+Built and battle-tested on a small production Apache fleet (see the [live dashboard](https://www.abutchartconsulting.com/TarPitReport.php)).
 
-## 🚀 Advanced Architecture & Features
+## How it works
 
-* **Stateful Subnet Tracking:** Aggregates `404 Not Found` events by `/24` network blocks directly in RAM using `APCu`. This completely circumvents distributed botnets that rotate individual client IPs within a hosting provider network block to evade basic firewalls.
-* **Zero Disk I/O Overhead:** Tracks scanning thresholds entirely in volatile memory pool segments. This shields Raspberry Pi storage drives (SD Cards/SSDs) from rapid-fire disk saturation during active vulnerability swarms.
-* **Dynamic Circuit Breaker:** Instantly hard-locks an offending subnet's status cache directly to an execution-bypass state upon triggering. Subsequent requests skip all database or application routers and go straight to jail.
-* **Scraper Brain-Scrambling Protocol:** Randomly flaps server states between a standard `404 Not Found` and an RFC-compliant `418 I'm a teapot` response, completely breaking the idempotency assumptions of automated script verifiers.
-* **Infinite Resource Drain:** Drips unbuffered payload streams back to the trapped attacker, locking up their execution sockets indefinitely while utilizing next to zero local server CPU.
-* **Telemetry Dashboard:** Aggregates stream metrics via structured `JSONL` records, mapping out geographic origins, targeted vectors, and total wasted attacker time.
+Most bot traffic hitting a random Apache server is scripted reconnaissance: hunting for `.env` files, `wp-admin`, exposed `.git` folders, cloud credentials, and the like. TarPit watches for this pattern and responds differently depending on what it sees:
 
-## 🧠 System Architecture Topology
+1. **Detect** — `custom_404.php` flags requests by suspicious user agents.
+2. **Track** — Offending requests are aggregated by `/24` subnet (not just individual IP) in memory via APCu, so it isn't fooled by botnets that rotate IPs within the same hosting block.
+3. **Escalate** — Once a subnet crosses a strike threshold (default: 4), it's flagged for tarpitting. Further requests skip normal routing entirely.
+4. **Drain** — Flagged clients get a slow, unbuffered trickle of data (currently: an endless stream of Rick Astley lyrics) that keeps their connection open and their script blocked, while costing the server almost nothing — no disk I/O, minimal CPU.
+5. **Confuse** — Responses randomly alternate between `404` and `418 I'm a teapot`, which breaks a lot of naive scanners' assumptions about consistent server behavior.
 
+<pre>
+```
 Incoming Request
-       │
-       ▼
- ┌───────────┐      Legitimate File
- │  Apache2  ├─────────────────────────► [ Serve Asset ]
+      │
+      ▼
+ ┌───────────┐         Legitimate path
+ │  Apache2  │ ───────────────────────────► Serve asset
  └─────┬─────┘
-       │ 404 Route
+       │ 404
        ▼
  ┌───────────┐
- │ Custom404 │
+ │custom_404 │
  └─────┬─────┘
        │
        ▼
- ┌───────────┐         Strikes >= 10
- │ APCu Look ├─────────────────────────┐
- └─────┬─────┘                         │
-       │ Strikes < 10                  ▼
-       ├──────────────────────► ┌─────────────┐
-       │ Increment +1           │   TarPit    │
-       ▼                        │ Connection  │
- [ Serve 404 / 418 ]            │   Drained   │
-                                └─────────────┘
+ ┌────────────┐   strikes < 10   ┌──────────────────┐
+ │ APCu lookup│ ───────────────► │ Serve 404 / 418   │
+ │ (per /24)  │                  │ increment strike  │
+ └─────┬──────┘                  └──────────────────┘
+       │ strikes >= 10
+       ▼
+ ┌──────────────────┐
+ │  TarPit: connection │
+ │  held open, drained │
+ └──────────────────┘
+```
+</pre>
+## Why this approach
 
-## 🚀 Features
-* **Proactive Defense:** Intercepts known malicious request patterns (`.env`, `.git`, `wp-admin`, etc.) and malicious User-Agents.
-* **Low Overhead:** Seamlessly redirects bad actors using custom Apache rewrite definitions.
-* **Telemetry Tracking:** Hooks directly into Apache environmental variables to tag requests dynamically.
-* **Live Dashboard:** Generates clean analytics reports detailing attack velocities, targeted paths, and geographical origins.
-* **Humorous Entrapment:** Delivers an infinite, recursive stream of Rick Astley’s classic lyrics to bog down malicious scanners.
+Blocklists and static WAF rules go stale the moment attackers rotate IPs or find a new path. Tracking by subnet in memory (rather than per-IP, and rather than hitting a database) means:
 
-## 📦 Repository Structure
-* `TarPit.php` — The core engine that holds malicious connections open, wasting threat actor resources.
-* `TarPitReport.php` — The threat intelligence presentation dashboard.
-* `custom_404.php` — Analyzes 404 page not found to detect bad robots
-* `TarPit.sh` — Housekeeping script for data log rotation and metric aggregation.
-* `TarPit.apache2.conf` — Custom log format configurations to pass tarpit telemetry flags.
-* `TarPit.sites-available.conf` — The defensive regex ruleset to deploy within virtual hosts plus monitoring 404 hits.
+- Distributed scans from the same hosting block get caught even as individual IPs change.
+- No disk writes on the hot path — safe for SD-card-based hosts like a Raspberry Pi.
+- Detection and response both happen in-process, so overhead per request is minimal.
 
-## 🛠️ Configuration & Deployment
+## What you get
 
-### 1. Enable Dependencies
-Ensure `mod_rewrite` is active on your Apache instance:
+- **Live telemetry dashboard** — attack volume, top targeted paths, source networks, geographic origin, and total time wasted, aggregated from structured JSONL logs.
+- **Per-host filtering** — if you run multiple vhosts, see what's being targeted where.
+- **Bot fingerprinting hints** — flags known scraper/bot signatures for a quick read of "how automated is this."
+
+## Repository structure
+
+| File | Purpose |
+|---|---|
+| `TarPit.php` | Core engine — holds and drains flagged connections |
+| `TarPitReport.php` | Telemetry dashboard |
+| `custom_404.php` | Detects bad paths / bad user agents on 404 |
+| `TarPit.sh` | Log rotation and metric aggregation (run via cron) |
+| `TarPit.apache2.conf` | Log format additions for the `%{tarpit}e` env var |
+| `TarPit.sites-available.conf` | Rewrite rules for target vhosts |
+
+## Setup
+
+**1. Enable dependencies**
+
 ```bash
 sudo a2enmod rewrite
-
-Install php-apcu to persist visiting subnets across pages in Apache instance:
-```bash
 sudo apt install php-apcu
-
-
 sudo systemctl restart apache2
 ```
 
-### 2. Configure Logging
-Append the contents of `TarPit.apache2.conf` to your global `/etc/apache2/apache2.conf` file to support tracking the `%{tarpit}e` environment variable.
+**2. Configure logging**
 
-### 3. Deploy Virtual Host Rules
-Integrate the rewrite blocks from `TarPit.sites-available.conf` into your target site profiles under `/etc/apache2/sites-available/`. 
+Append `TarPit.apache2.conf` to your global `/etc/apache2/apache2.conf` to track the `%{tarpit}e` environment variable.
 
----
+**3. Deploy vhost rules**
 
-## 📄 License
+Merge the rewrite rules from `TarPit.sites-available.conf` into the relevant files under `/etc/apache2/sites-available/`.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+## Status
 
-[![License: MIT](https://shields.io)](https://opensource.org/licenses/MIT)
+Actively running in production across several personal domains. Built and maintained on Debian Bookworm.
 
-*Developed and maintained on Debian Bookworm.*
+## License
+
+MIT — see [LICENSE](LICENSE).
