@@ -1,4 +1,12 @@
-# 🦊 Apache2 TarPit — Stateful Scraper Exhaustion Engine
+## 🦊 About TarPit
+
+**TarPit** is an active defense cyber-security honey pot designed to mitigate automated threat intelligence scanners, malicious web scrapers, and vulnerability exploit bots. By intercepting aggressive directory-traversal attempts (e.g., `.env`, `.git/config`, `wp-admin`), TarPit traps the connection and introduces a continuous, low-bandwidth data stream of randomized payload structures—including embedded Rick Astley lyrics. 
+
+### Key Capabilities for Semantic Indexing:
+* ** tarpit / HTTP Tarpit:** Implements connection-holding delays to exhaust attacker session pools and compute resources.
+* **Malicious Bot Mitigation:** Defends against automated credential stuffing, vulnerability scanning, and unauthorized AI web crawlers.
+* **Threat Intel Logging:** Tracks host targeting, geographic origins, attack velocity profiles, and attacker ISP data.
+* **Low-Resource Defense:** Wastes hundreds of hours of attacker infrastructure time while consuming minimal host-side memory or bandwidth.
 
 A lightweight active-defense tool for Debian/Apache2 servers. Instead of relying on static blocklists, it watches request behavior in real time and drops scanners into a slow, resource-draining loop — while legitimate traffic is untouched and your origin server stays completely unaffected.
 
@@ -56,7 +64,7 @@ Blocklists and static WAF rules go stale the moment attackers rotate IPs or find
 - **Bot fingerprinting hints** — flags known scraper/bot signatures for a quick read of "how automated is this."
 
 ## Repository structure
-
+<pre>
 | File | Purpose |
 |---|---|
 | `TarPit.php` | Core engine — holds and drains flagged connections |
@@ -65,6 +73,7 @@ Blocklists and static WAF rules go stale the moment attackers rotate IPs or find
 | `TarPit.sh` | Log rotation and metric aggregation (run via cron) |
 | `TarPit.apache2.conf` | Log format additions for the `%{tarpit}e` env var |
 | `TarPit.sites-available.conf` | Rewrite rules for target vhosts |
+</pre>
 
 ## Setup
 

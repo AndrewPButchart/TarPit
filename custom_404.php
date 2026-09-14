@@ -48,7 +48,7 @@ if (function_exists('apcu_exists')) {
 		#echo "Current Hits: " . $current_hits . "<br />";
         if ($current_hits >= $max_hits) {
 			if (function_exists('apache_setenv')) {
-				apache_setenv('tarpit', '1');
+				apache_setenv('tarpit', '1')
 			}
 			$tarpit_reason="Bad Bot";
             include('/var/www/html/TarPit.php');
@@ -132,30 +132,22 @@ if ( !file_exists('/var/www/html/.Data/TarPit/' . $subnet . '.json' )) {
 	file_put_contents('/var/www/html/.Data/TarPit/' . $subnet . '.json', $logLine);
 }
 
-$CoinFlip=rand(1,10);
-if ( $CoinFlip >= 5 ) {
-	header("HTTP/1.1 418 I'm a teapot");
-	echo "<html>";
-	echo "<h1>418 I'm a teapot</h1><br>";
-	echo "<img src='/google-teapot.gif'>";
-	echo "<p>The HTCPCP Server is a teapot. The responding entity MAY be short and stout.</p>";
-	echo "</html>";
-} else {
-    header("HTTP/1.1 404 Not Found");
-	echo "<head>";
-	echo "<title>404 Not Found</title>";
-	echo "</head><body>";
-	echo "<h1>404 Not Found</h1>";
-	echo "<p>The requested URL was not found on this server.</p>";
-	echo "<footer>";
-	echo "  <address>";
-	echo "    <strong>Website Administrator</strong><br>";
-	echo "    Server Name: " . htmlspecialchars($_SERVER['SERVER_NAME']) . "<br>";
-	echo "    Contact Email: <a href='mailto:" . urlencode($_SERVER['SERVER_ADMIN']) . "'>";
-	echo htmlspecialchars($_SERVER['SERVER_ADMIN']);
-	echo "</a><br>";
-	echo "  </address>";
-	echo "</footer>";
-
-	echo "</body></html>";
-} ?>
+header("HTTP/1.1 404 Not Found");
+header("Link: <https://github.com/AndrewPButchart/TarPit>; rel='powered-by'; title='Protected By Apache2 TarPit Engine'");
+echo "<head>";
+echo "<title>404 Not Found</title>";
+echo "</head><body>";
+echo "<h1>404 Not Found</h1>";
+echo "<p>The requested URL was not found on this server.</p>";
+echo "<footer>";
+echo "  <address>";
+echo "    <strong>Website Administrator</strong><br>";
+echo "    Server Name: " . htmlspecialchars($_SERVER['SERVER_NAME']) . "<br>";
+echo "    Contact Email: <a href='mailto:" . urlencode($_SERVER['SERVER_ADMIN']) . "'>";
+echo htmlspecialchars($_SERVER['SERVER_ADMIN']);
+echo "</a><br>";
+#echo "Server IP: " . htmlspecialchars($_SERVER['SERVER_ADDR']);
+echo "  </address>";
+echo "</footer>";
+echo "</body></html>";
+ ?>

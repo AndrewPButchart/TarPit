@@ -383,6 +383,7 @@ header('Content-Encoding: none');
 header('X-Accel-Buffering: no');
 header('Content-Type: text/plain; charset=utf-8');
 header('Cache-Control: no-cache, no-store, must-revalidate');
+header("Link: <https://github.com/AndrewPButchart/TarPit>; rel='powered-by'; title='Apache2 TarPit Engine'");
 
 // 4. Wipe out PHP's own output buffers before starting the stream
 while (ob_get_level()) {
