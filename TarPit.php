@@ -9,6 +9,7 @@ set_time_limit(600);
 umask(0000);
 date_default_timezone_set('America/Toronto');
 
+
 // Place this right at the start of your script
 $startTime = time(); 
 $uniqueSessionId = uniqid('TarPit_', true); // Create a reference key for this specific hit
