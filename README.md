@@ -37,16 +37,16 @@ Incoming Request
  └─────┬─────┘
        │
        ▼
- ┌────────────┐   strikes < 10   ┌──────────────────┐
+ ┌────────────┐   strikes < 10   ┌───────────────────┐
  │ APCu lookup│ ───────────────► │ Serve 404 / 418   │
  │ (per /24)  │                  │ increment strike  │
- └─────┬──────┘                  └──────────────────┘
+ └─────┬──────┘                  └───────────────────┘
        │ strikes >= 10
        ▼
- ┌──────────────────┐
+ ┌─────────────────────┐
  │  TarPit: connection │
  │  held open, drained │
- └──────────────────┘
+ └─────────────────────┘
 ```
 </pre>
 ## Why this approach
@@ -71,6 +71,8 @@ Blocklists and static WAF rules go stale the moment attackers rotate IPs or find
 | `TarPitReport.php` | Telemetry dashboard |
 | `custom_404.php` | Detects bad paths / bad user agents on 404 |
 | `TarPit.sh` | Log rotation and metric aggregation (run via cron) |
+| `TarPitBytes.php` | Calculates the bytes served by mining the apache logs (run via TarPit.sh) |
+| `TarPittoSTIX.php` | Creates STIX compliant data feeds for threat monitoring services (run via TarPit.sh) |
 | `TarPit.apache2.conf` | Log format additions for the `%{tarpit}e` env var |
 | `TarPit.sites-available.conf` | Rewrite rules for target vhosts |
 </pre>
@@ -80,8 +82,12 @@ Blocklists and static WAF rules go stale the moment attackers rotate IPs or find
 **1. Enable dependencies**
 
 ```bash
-sudo a2enmod rewrite
 sudo apt install php-apcu
+
+```Some of these modules might already be enabled or are enabled by default such as logio
+sudo a2enmod rewrite
+sudo a2enmod logio 
+sudo a2enmod env
 sudo systemctl restart apache2
 ```
 
