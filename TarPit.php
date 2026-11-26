@@ -230,6 +230,138 @@ $BanthaFodder[] = [
 		]
 ];
 
+$BanthaFodder[] = [
+	"name" => "LiteLLM_AI_Exploit_Bait",
+	"text" => [
+		"--- # LiteLLM Master Configuration File ---",
+		"general_settings:",
+		"  master_key: sk-proj-MosEisleyCantinaSecurityOverride0x99283",
+		"  allow_user_keys: true",
+		"  tarpit_containment_protocol: ENGAGED",
+		"",
+		"model_list:",
+		"  - model_name: gpt-4o-sarlacc",
+		"    litellm_params:",
+		"      api_base: https://carkoon-pit.local",
+		"      api_key: sk-live-TentacleGripThousandYearDigestionCycle...",
+		"      rpm: 1000",
+		"      description: \"Neural uplink to maximize automated script suffering.\"",
+		"",
+		"  - model_name: claude-3-5-sonnet-bantha",
+		"    litellm_params:",
+		"      api_base: https://dune-sea.local",
+		"      api_key: ants-sk-live-BobaFettEscapedThePitButYouWillNot...",
+		"      max_tokens: 1000000",
+		"",
+		"router_settings:",
+		"  routing_strategy: slow-drip-25ms-latency",
+		"  failover_target: http://127.0.0",
+		"  status: \"COMPROMISED_THREAD_HELD_BY_ANNOYING_OLD_MAN\"",
+	]
+];
+
+$BanthaFodder[] = [
+	"name" => "Git_Credential_Bait",
+	"text" => [
+		"--- # Exposed Git Helper Store ---",
+		"protocol=https",
+		"host=github.com",
+		"username=jabba-the-hutt-infrastructure",
+		"password=ghp_SarlaccPitSecretTokenThousandYearsOfPain019283",
+		"",
+		"protocol=ssh",
+		"host=gitlab.carkoon-inner-rim.net",
+		"username=boba-fett-deployment-pipeline",
+		"password=glpat-TentacleGripHoldTightDoNotReleaseConnection",
+		"",
+		"[credential]",
+		"    helper = store --file /home/pi/.git-credentials-cache",
+		"    useHttpPath = true",
+		"    status = PROBE_CAPTURED_IN_THE_SAND",
+		"    system_note = \"Turning 404 into 200 since 2000. Enjoy the tea.\"",
+	]
+];
+
+$BanthaFodder[] = [
+	"name" => "BOUNTY_HUNTER_REGISTRY_SQL",
+	"text" => [
+		"-- MySQL dump 10.13  Distrib 8.0.32, for Linux (x86_64)",
+		"-- Host: localhost    Database: jabba_bounty_exchange",
+		"--- ------------------------------------------------------",
+		"LOCK TABLES `bounty_registry` WRITE;",
+		"INSERT INTO `bounty_registry` VALUES (1,'Boba Fett','Mandalorian','Captured','Han Solo',250000),(2,'Bossk','Trandoshan','Active','Chewbacca',50000);",
+		"INSERT INTO `bounty_registry` VALUES (3,'Dengar','Human','Injured','Unknown',12000);",
+		"INSERT INTO `bounty_registry` VALUES (4,'IG-88','Assassin_Droid','Malfunctioning','Target_Escaped',150000);",
+		"INSERT INTO `bounty_registry` VALUES (5,'Asajj Ventress','Dathomirian','Purged','Raxus_Sec',0);",
+		"INSERT INTO `bounty_registry` VALUES (6,'Cad Bane','Duro','Presumed_Dead','Corgan_Files',85000);",
+		"UNLOCK TABLES;",
+		"-- Processing continuous table stream optimization...",
+		"-- Waiting for carbonite freezing block release sequence...",
+	]
+];
+
+$BanthaFodder[] = [
+	"name" => "RSA_PRIVATE_KEY",
+	"text" => [
+		"-----BEGIN OPENSSH PRIVATE KEY-----",
+		"b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtcn",
+		"NhAAAAAwEAAQAAAhEA0F1M1NhcmxhY2NfUGl0X09mX0Nhcmtvb25fVGVudGFjbGVfR3Jpc",
+		"0Nhcmtvb24vVGVudGFjbGUvU2hpZnRpbmdTYW5kcy8xMDAwWWVhcnNfTWlnaHR5X1Nhcmx",
+		"hY2NfcmVzdHNfZGVlcF93aXRoaW5fdGhlX0dyZWF0X1BpdF9vZl9DYXJrb29uX25lc3RsZ",
+		"WRfaW5fdGhlX3NoaWZ0aW5nX3NhbmRzX29mX3RoZV9EdW5lX1NlYV9vbl9UYXRvb2luZSw",
+		"0aGVyZV9pc19ub19lc2NhcGVfZnJvbV9DYXJrb29uLl9Zb3VyX2F1dG9tYXRpb25fZWZma",
+		"WNpZW5jeV9pc19ub3dfcHJvcGVydHlfb2ZfdGhlX2Rlc2VydC5fTmV2ZXJfZ29ubmFfZ2l",
+		"2ZV95b3VfdXAsX25ldmVyX2dvbm5hX2xldF95b3VfZG93bixfbmV2ZXJfZ29ubmFfcnVuX",
+		"Y291cmVfd2lsbF9sZWFybl90aGVfdHJ1ZV9tZWFuaW5nX29mX3RoZV9kZXNlcnQuLS0tLQ",
+		"-----END OPENSSH PRIVATE KEY-----"
+	]
+];
+
+$BanthaFodder[] = [
+	"name" => "KUBE_CONFIG",
+	"text" => [
+		"apiVersion: v1",
+		"clusters:",
+		"- cluster:",
+		"    certificate-authority-data: c2FybGFjY19waXRfMTAwMF95ZWFyc19kaWdlc3Rpb24=",
+		"    server: https://infrastructure.local",
+		"  name: palace-guard-mesh",
+		"contexts:",
+		"- context:",
+		"    cluster: palace-guard-mesh",
+		"    user: jabba-the-hutt-root",
+		"  name: barge-navigation-context",
+		"current-context: barge-navigation-context",
+		"kind: Config",
+		"users:",
+		"- name: jabba-the-hutt-root",
+		"  user:",
+		"    token: k8s_live_token_0x99283741_detonate_pipeline_on_read",
+	]
+];
+
+$BanthaFodder[] = [
+	"name" => "JSON",
+	"text" => [
+		"{",
+		"  \"status\": \"digesting\",",
+		"  \"pit_name\": \"Great_Pit_of_Carkoon\",",
+		"  \"victim_parameters\": {",
+		"    \"type\": \"Automated_Scraper_Script\",",
+		"    \"neural_link\": \"established\",",
+		"    \"suffering_index\": 999.99,",
+		"    \"estimated_time_remaining_seconds\": 31536000000000,",
+		"    \"digestion_cycles_completed\": [",
+		"      0,",
+		"      1,",
+		"      2,",
+		"      3,",
+		"      4,",
+		"      5,",
+		"      \"... waiting for subsequent 25ms buffer flush events ...\""
+	]
+];
+
 $randomKey = array_rand($BanthaFodder);
 
 // 1. RESEARCH LOGGING
@@ -271,12 +403,14 @@ if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
 }
 
 # Save in shared memory that this subnet is bad news
-$cache_key = "tarpit_404_count_" . $subnet;
-$time_window = 60;
-if (function_exists('apcu_exists')) {
-    if ( ! apcu_exists($cache_key)) {
-        apcu_store($cache_key, 99, $time_window);
-    }
+$cache_key = "tarpit_count_" . $subnet;
+$time_window = 60;                              // set once, before the key can be created
+apcu_add($cache_key, 0, $time_window);          // no-op if the key exists, so the window isn't reset
+if (isset($HTMLStatusCode)) {
+    $current_hits = (int)apcu_fetch($cache_key);   // already counted higher up
+} else {
+	$HTMLStatusCode="regex";
+    $current_hits = (int)apcu_inc($cache_key);     // atomic, and leaves the expiry alone
 }
 
 $country = 'UNKNOWN';
@@ -310,29 +444,143 @@ if (!empty($ip) && $ip !== '127.0.0.1' && !str_starts_with($ip, '192.168.')) {
 	}
 }
 
-// Merge this directly into your existing $logData array
-
 if (!empty($_SERVER['HTTP_CF_WORKER'])) {
     $useragent = $_SERVER['HTTP_CF_WORKER'];
 } else {
     $useragent = $_SERVER['HTTP_USER_AGENT'] ?? 'UNKNOWN';
 }
+$requestUri = $_SERVER['REQUEST_URI'] ?? 'UNKNOWN';
+
+// --- Calculate Attack Type strictly from what the bot requested ---
+// --- Advanced Attack Type Detection ---
+$attackType = 'Generic Scan / Vulnerability Probe';
+$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? $data['user_agent'] ?? '';
+$requestUri = $_SERVER['REQUEST_URI'] ?? $data['request'] ?? '';
+
+if (stripos($requestUri, 'xmlrpc.php') !== false) {
+    $attackType = 'WordPress Brute Force / XML-RPC Abuse';
+} elseif (preg_match('/wp-admin|wp-json|wp-includes|wp-content|plugins|themes/i', $requestUri)) {
+    $attackType = 'CMS & WordPress Enumeration';
+} elseif (preg_match('/\.env|\.git|\.aws|credentials|config|settings|database/i', $requestUri)) {
+    $attackType = 'Credential & Environment Leak Discovery';
+} elseif (preg_match('/actuator|graphql|mcp|sse|\/v1\//i', $requestUri)) {
+    $attackType = 'API & LLM/MCP Pipeline Probing';
+} elseif (preg_match('/\.well-known\/(tdmrep\.json|ai-plugin\.json)/i', $requestUri)) {
+    $attackType = 'AI Deployment & Data-Mining Discovery';
+} elseif (preg_match('/ClaudeBot|Googlebot|crawler|scraper|GPTBot|Amazonbot|Bytespider/i', $userAgent)) {
+    $attackType = 'AI Scraper / LLM Crawler';
+} elseif (stripos($userAgent, 'Censys') !== false) {
+    $attackType = 'Internet-wide Infrastructure Scanning';
+}
+
+// --- Behavioral Fingerprint Checks ---
+$hasLangHeader = isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) || isset($data['_SERVER']['HTTP_ACCEPT_LANGUAGE']);
+$acceptHeader = $_SERVER['HTTP_ACCEPT'] ?? $data['_SERVER']['HTTP_ACCEPT'] ?? '';
+
+// Check if a bot claiming to be a standard browser behaves like a basic script
+$isImpostorBrowser = preg_match('/Mozilla|Chrome|Safari|Firefox/i', $userAgent) && (!$hasLangHeader || $acceptHeader === '*/*');
+
+
+// --- Advanced Attacker Tier Calculation ---
+$ispName = $isp ?? '';
+$attackerTier = 'Tier 3 (Automated Script / Low-Cost VPS)';
+
+if (
+    preg_match('/Censys|Shadowserver/i', $ispName) || 
+    preg_match('/CensysInspect/i', $userAgent)
+) {
+    $attackerTier = 'Tier 1 (Commercial / Security Research Scanner)';
+} elseif ($isImpostorBrowser) {
+    $attackerTier = 'Tier 3 (Spoofed Browser / Masked Automation Script)';
+} elseif (
+    preg_match('/Google LLC|Amazon\.com|Cloudflare|Microsoft/i', $ispName) || 
+    preg_match('/Googlebot|ClaudeBot|GPTBot/i', $userAgent)
+) {
+    // Check for malicious serverless proxies abusing cloud infrastructure
+    if (stripos($ispName, 'Cloudflare') !== false && preg_match('/\.workers\.dev/i', $requestUri . ($host ?? ''))) {
+        $attackerTier = 'Tier 2 (Serverless Infrastructure Abuse Proxy)';
+    } else {
+        $attackerTier = 'Tier 2 (Advanced / Corporate Cloud & AI Infrastructure)';
+    }
+}
+
+# now check to see if the tarpit is full
+// Count active Apache processes safely - cache so we're not hitting the cpu hard during bursts
+define('MAX_WORKER_CEILING', 126);
+define('THROTTLE_THRESHOLD', 0.60);
+
+$apache_procs = apcu_fetch('apache_procs', $ok);
+if ($ok) {
+    $pit_count = (int)apcu_fetch('pitstat_count');
+} else {
+    if (apcu_add('apache_procs_loading', 1, 2)) {
+        $ss = shell_exec("/usr/bin/ss -Hant state established '( sport = :80 or sport = :443 )' 2>/dev/null");
+        $pit_count = 0;
+        $apache_procs = 0;
+        foreach (explode("\n", trim((string)$ss)) as $line) {
+            $f = preg_split('/\s+/', trim($line));
+            if (count($f) < 4) continue;
+            $peer = preg_replace('/^\[::ffff:|\]|\[/', '', end($f));       // "1.2.3.4:5678"
+            $p = strrpos($peer, ':');
+            if ($p === false) continue;
+            $name = substr($peer, 0, $p) . '_' . substr($peer, $p + 1);
+            if (file_exists('/var/www/html/.Data/TarPit/' . $name . '.vars.json')) $pit_count++;
+            $apache_procs++;
+        }
+        apcu_store('pitstat_count', $pit_count, 5);
+        apcu_store('apache_procs_last', $apache_procs, 60);   // stale fallback for the losers
+        apcu_store('apache_procs', $apache_procs, 1);         // fresh for 1 second
+        apcu_store('pit_admits_recent', 0, 5);                // snapshot is current, restart the delta
+        apcu_delete('apache_procs_loading');
+    } else {
+        for ($i = 0; $i < 20; $i++) {                         // about 200 ms at most
+            usleep(10000);
+            $apache_procs = apcu_fetch('apache_procs', $ok);
+            if ($ok) break;
+        }
+        if (!$ok) $apache_procs = (int)apcu_fetch('apache_procs_last');   // false becomes 0
+        $pit_count = (int)apcu_fetch('pitstat_count');
+    }
+}
+
+// admissions since the last refresh are not in the snapshot yet
+$load = $apache_procs + (int)apcu_fetch('pit_admits_recent');
+
+$hard_full = ($load > (MAX_WORKER_CEILING * 0.90));
+$soft_full = ($load > (MAX_WORKER_CEILING * THROTTLE_THRESHOLD));
+
+if ($hard_full) {
+    $PitFull = true;                           // out of room: release everyone
+} elseif ($soft_full) {
+    $PitFull = (($current_hits % 30) !== 0);   // pit is full, but every 30th hit from this subnet still goes in
+} else {
+    $PitFull = false;
+}
+
+if (!$PitFull) apcu_inc('pit_admits_recent', 1, $ok2, 5);   // TTL only applies if the key has to be created
 
 $logData = [
-    'session_id'     => $uniqueSessionId,
-    'host'           => $_SERVER["HTTP_HOST"] ?? 'UNKNOWN',
-    'referrer'       => $_SERVER["HTTP_REFERER"] ?? 'UNKNOWN',
-	'referrer'       => $tarpit_reason ?? ($_SERVER["HTTP_REFERER"] ?? 'UNKNOWN'),
-    'request'        => $_SERVER["REQUEST_URI"] ?? 'UNKNOWN',
-    'timestamp'      => date('Y-m-d H:i:s'),
-    'subnet'         => $subnet,
-    'ip_address'     => $ip,
-    'country'        => $country,
-    'city'           => $city,
-    'isp'            => $isp,
-    'user_agent'     => $useragent,
-    'requested_url'  => $_SERVER['REQUEST_URI'] ?? 'UNKNOWN',
-    'payload'        => $BanthaFodder[$randomKey]["name"],
+    'session_id'        => $uniqueSessionId,
+    'host'              => $_SERVER["HTTP_HOST"] ?? 'UNKNOWN',
+    'referrer'          => $_SERVER["HTTP_REFERER"] ?? 'UNKNOWN',
+	'referrer'          => $tarpit_reason ?? ($_SERVER["HTTP_REFERER"] ?? 'UNKNOWN'),
+    'request'           => $_SERVER["REQUEST_URI"] ?? 'UNKNOWN',
+    'timestamp'         => date('Y-m-d H:i:s'),
+    'subnet'            => $subnet,
+    'ip_address'        => $ip,
+    'country'           => $country,
+    'city'              => $city,
+    'isp'               => $isp,
+    'user_agent'        => $useragent,
+    'requested_url'     => $requestUri,
+    'attack_type'       => $attackType,
+    'attacker_tier'     => $attackerTier,
+	'isImpostorBrowser' => $isImpostorBrowser,
+	'HTMLStatusCode'    => $HTMLStatusCode,
+	'ApacheThreads'     => $apache_procs,
+	'pit_count'         => $pit_count,
+	'PitFull'           => $PitFull,
+    'payload'           => $BanthaFodder[$randomKey]["name"],
 ];
 
 $logLine = json_encode($logData) . PHP_EOL;
@@ -365,14 +613,27 @@ $snapshot = [
 // 4. Save the file (Overwrites on every page request to reflect current state)
 file_put_contents('/var/www/html/.Data/TarPit/' . $safeFilename, json_encode($snapshot, JSON_PRETTY_PRINT));
 
-# OPTIONAL DETAIL LOGGING TO FIND MALFORMED HEADERS
-#$logText="SERVER\n";
-#foreach ($_SERVER as $key => $val) {
-#    // If the value is an array, convert it to a readable JSON string
-#    $displayVal = is_array($val) ? json_encode($val) : $val;
-#    $logText .= "{$key}\t{$displayVal}\n";
-#}
-#file_put_contents('/var/www/html/.Data/TarPit/' . $uniqueSessionId . '.log', $logText, FILE_APPEND | LOCK_EX);
+if ( $PitFull ) {
+    // Pit Capacity reached! Fast evict with a clean 404
+    header("HTTP/1.1 404 Not Found");
+    header("Content-Type: text/html; charset=UTF-8");
+    header("Connection: close"); // Tell the bot's OS to drop the socket immediately
+    
+	echo "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n";
+    echo "<html>\n<head>\n";
+    echo "  <title>404 Not Found - Escape From Tatooine</title>\n";
+    echo "  <style>body{background:#111;color:#e5b13a;font-family:monospace;padding:40px;text-align:center;}h1{font-size:2em;margin-bottom:10px;}p{color:#888;font-size:1.1em;}</style>\n";
+    echo "</head>\n<body>\n";
+    echo "  <h1>404: CONNECTION TERMINATED</h1>\n";
+    echo "  <p>You have escaped the Great Pit of Carkoon.</p>\n";
+    echo "  <p style='font-style:italic;color:#e5b13a;'>\"In its belly, you will find a new definition of pain and suffering, as you are slowly digested over a thousand years...\"</p>\n";
+    echo "  <p>The Sarlacc is currently full. Your socket has been closed. Move along.</p>\n";
+    echo "</body>\n</html>";
+ 
+    exit; // Stop execution immediately; don't hang the worker thread
+}
+
+// --- REST OF YOUR TARPIT TRAP CODE CONTINUES HERE ---
 
 // Register a shutdown function to log the exit metrics
 register_shutdown_function(function() use ($startTime, $uniqueSessionId, $logData, $logFile) {
@@ -386,21 +647,14 @@ register_shutdown_function(function() use ($startTime, $uniqueSessionId, $logDat
 	// This will cleanly print "33:19:12" instead of rolling over!
 	$durationFormatted = sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds);
 
-
-    // 🧠 SYSTEM UPGRADE: Sniff out the true cause of the socket termination
-    $connectionState = connection_status();
-    if ($connectionState & 2) { 
-        // CONNECTION_ABORTED: The client explicitly dropped the socket 
-        // or their application timeout kicked in because of your slow drip.
-        $exitStatus = 'Client Aborted (Fled)';
-    } elseif ($connectionState & 1) { 
-        // CONNECTION_TIMEOUT: The bot was completely paralyzed for the full 
-        // 10 minutes until your script hit its safety limit.
-        $exitStatus = 'Trapped';
-    } else {
-        // Normal code execution drop or manual script exit.
-        $exitStatus = 'Completed Loop';
-    }
+	$connectionState = connection_status();
+	if ($connectionState & 1) {
+		$exitStatus = 'Client Aborted (Fled)';     // bit 1 = ABORTED
+	} elseif ($connectionState & 2) {
+		$exitStatus = 'Timeout (Trapped)';         // bit 2 = TIMEOUT
+	} else {
+		$exitStatus = 'Completed Loop';
+	}
     
     $durationLog = [
         'session_id'       => $uniqueSessionId,
@@ -418,19 +672,15 @@ register_shutdown_function(function() use ($startTime, $uniqueSessionId, $logDat
 	$metricFile = '/var/www/html/.Data/TarPit_Durations.json';
     $metricLine = json_encode($durationLog) . PHP_EOL;
     file_put_contents($metricFile, $metricLine, FILE_APPEND | LOCK_EX);
+
+	// Clean up memory
+	apcu_delete('pit_' . $uniqueSessionId);
 });
 
-// 1. Tell Apache to bypass all internal buffers immediately
-#if (function_exists('apache_setenv')) {
-#    @apache_setenv('no-gzip', '1');
-#    @apache_setenv('dont-vary', '1');
-#    @apache_setenv('flush-packets', 'On');
-#}
-
-// 2. Validate the request with a successful status code to hook the bot
+// Validate the request with a successful status code to hook the bot
 header("HTTP/1.1 200 OK");
 
-// 3. Prevent external proxies, caches, and browsers from holding the packets
+// Prevent external proxies, caches, and browsers from holding the packets
 header('Content-Encoding: none');
 header('X-Accel-Buffering: no');
 header('Content-Type: text/plain; charset=utf-8');
@@ -461,7 +711,7 @@ while (true) {
 			flush();
             // Wait a quarter of a second (250,000 microseconds) between letters.
             // This forces network latency without tripping strict client disconnect thresholds.
-            usleep(250000); 
+            usleep(250000);
 		}
 		echo PHP_EOL;
         flush();

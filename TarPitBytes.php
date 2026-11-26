@@ -92,6 +92,26 @@ if ($handle) {
             if (!$has_bytes && isset($wire_byte_map[$sid])) {
                 $record['wire_bytes'] = $wire_byte_map[$sid];
             }
+
+			// REVERSE-CALCULATION FOR GHOST_EXITS
+			if (isset($record['status']) && $record['status'] === 'GHOST_EXIT' && isset($record['wire_bytes']) && $record['wire_bytes'] > 0) {
+				// At a constant trickle of 1 byte per 250,000 microseconds: duration = bytes / 4
+				$calculated_seconds = (int)ceil($record['wire_bytes'] / 4);
+				
+				// Update the duration counters
+				$record['duration_seconds'] = $calculated_seconds;
+				
+				// Build the correct timestamp_end by adding the duration straight to the start time
+				$start_epoch = strtotime($record['timestamp_start']);
+				$end_epoch   = $start_epoch + $calculated_seconds;
+				$record['timestamp_end'] = date('Y-m-d H:i:s', $end_epoch);
+				
+				// Format the duration text cleanly to handle multi-hour/multi-day captures safely
+				$hours   = floor($calculated_seconds / 3600);
+				$minutes = floor(($calculated_seconds / 60) % 60);
+				$seconds = $calculated_seconds % 60;
+				$record['duration_text'] = sprintf("%02d:%02d:%02d", $hours, $minutes, $seconds);
+			}
         }
         
         $updated_lines[] = json_encode($record);

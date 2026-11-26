@@ -69,7 +69,6 @@ if ($fileHandle) {
                 'last_seen' => $logEpoch,
                 'hosts' => [$log['host']],
                 'requests' => [$log['request']],
-                'payloads' => [$log['payload']],
                 'total_duration' => $durationSeconds,
                 'session_count' => 1
             ];
@@ -78,7 +77,6 @@ if ($fileHandle) {
             if ($logEpoch > $groupedAttackers[$ip]['last_seen'])  $groupedAttackers[$ip]['last_seen'] = $logEpoch;
             if (!in_array($log['host'], $groupedAttackers[$ip]['hosts'])) $groupedAttackers[$ip]['hosts'][] = $log['host'];
             if (!in_array($log['request'], $groupedAttackers[$ip]['requests'])) $groupedAttackers[$ip]['requests'][] = $log['request'];
-            if (!in_array($log['payload'], $groupedAttackers[$ip]['payloads'])) $groupedAttackers[$ip]['payloads'][] = $log['payload'];
             
             // Increment tracking calculations
             $groupedAttackers[$ip]['total_duration'] += $durationSeconds;
@@ -109,7 +107,6 @@ foreach ($groupedAttackers as $ip => $data) {
 
     $hostsList = implode(', ', $data['hosts']);
     $requestsList = implode(', ', $data['requests']);
-    $payloadsList = implode(', ', $data['payloads']);
     
     // Convert aggregate seconds to a highly readable standard text clock layout
     $avgDuration = round($data['total_duration'] / $data['session_count'], 1);
@@ -117,7 +114,7 @@ foreach ($groupedAttackers as $ip => $data) {
     // Embed metric narrative into the text block
     $description = "Malicious scanner hosted by {$data['isp']} ({$data['country']}). ";
     $description .= "Trapped across {$data['session_count']} separate sessions for a cumulative duration of {$data['total_duration']} seconds (Average holding time of {$avgDuration}s per connection). ";
-    $description .= "Target host(s): [{$hostsList}]. Attempted path probes: [{$requestsList}]. Trapped via tarpit response loops: [{$payloadsList}].";
+    $description .= "Target host(s): [{$hostsList}]. Attempted path probes: [{$requestsList}].";
 
     $stixObjects[] = [
         "type" => "indicator",

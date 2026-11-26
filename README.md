@@ -85,10 +85,16 @@ Blocklists and static WAF rules go stale the moment attackers rotate IPs or find
 sudo apt install php-apcu
 
 ```Some of these modules might already be enabled or are enabled by default such as logio
+
 sudo a2enmod rewrite
 sudo a2enmod logio 
 sudo a2enmod env
 sudo systemctl restart apache2
+
+```copy in the standard regex for many common exploits and enable it.  This list may need to be updated if you are actually using some of these modules
+/etc/apache2/conf-available/tarpit-defense.conf
+sudo a2enconf tarpit-defense
+
 ```
 
 **2. Configure logging**

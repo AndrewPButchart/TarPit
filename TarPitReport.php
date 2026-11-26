@@ -16,7 +16,7 @@
     h2 { margin-top: 0; color: #38bdf8; font-size: 1.25rem; }
     .header-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem; flex-wrap: wrap; gap: 2rem; }
     .brand-section { display: flex; flex-direction: column; gap: 1rem; }
-    .title-area { display: flex; align-items: center; gap: 1rem; }
+    .title-area { display: flex; align-items: top; gap: 1rem; }
     .counter-badge { background: #ef4444; color: white; padding: 0.4rem 0.8rem; border-radius: 20px; font-weight: bold; font-size: 1.1rem; box-shadow: 0 0 10px rgba(239,68,68,0.4); }
     .export-group { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
     .export-label { color: #94a3b8; font-weight: 500; }
@@ -39,46 +39,60 @@
     th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #334155; }
     th { background: #0f172a; color: #94a3b8; }
     .text-right { text-align: right; }
-    .badge { background: #ef4444; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+	.badge { 
+	  background: #ef4444; 
+	  color: white; 
+	  padding: 2px 6px; 
+	  border-radius: 4px; 
+	  font-size: 0.8rem; 
+	  font-weight: bold; 
+	  
+	  /* Adds text wrapping for long continuous strings */
+	  white-space: normal;
+	  word-break: break-all; 
+	  display: inline-block; /* Ensures padding and wrapping behave correctly inside table cells */
+	}
 
-/* Base structural banner wrapper */
-.tarpit-banner {
-    position: relative;
-    width: 100%;
-    z-index: 1;
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
+	/* Base structural banner wrapper */
+	.tarpit-banner {
+		position: relative;
+		width: 100%;
+		z-index: 1;
+		transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+	}
 
-/* Dynamic State: Swapping layout modes pushes it to the background layer */
-.tarpit-banner.pushed-bg {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.15; /* Softens image so your chart text remains perfectly readable */
-}
+	/* Dynamic State: Swapping layout modes pushes it to the background layer */
+	.tarpit-banner.pushed-bg {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: -1;
+		pointer-events: none;
+		opacity: 0.15; /* Softens image so your chart text remains perfectly readable */
+	}
 
-.tarpit-banner img {
-    width: 100%;
-    height: auto;
-    display: block;
-    transition: height 0.5s ease;
-}
+	.tarpit-banner img {
+		width: 100%;
+		height: auto;
+		display: block;
+		transition: height 0.5s ease;
+	}
 
-/* Adjust image constraints when fixed to fill the background space nicely */
-.tarpit-banner.pushed-bg img {
-    height: 100%;
-    object-fit: cover;
-}
+	/* Adjust image constraints when fixed to fill the background space nicely */
+	.tarpit-banner.pushed-bg img {
+		height: 100%;
+		object-fit: cover;
+	}
 
     @media (max-width: 900px) {
 		.header-container { flex-direction: column; align-items: flex-start; }
 		.filter-section { width: 100%; }
 		.filter-form { width: 100%; justify-content: flex-start; }
     }
+    .btn-github { background: #24292e; color: #f0f6fc; text-decoration: none; padding: 0.4rem 0.8rem; border-radius: 4px; border: 1px solid #30363d; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; transition: all 0.2s ease; }
+    .btn-github:hover { background: #30363d; color: #ffffff; border-color: #8b949e; }
 
 </style>
 </head>
@@ -86,6 +100,81 @@
 <?php
 $log_file = '/var/www/html/.Data/TarPit.json';
 $timezone = new DateTimeZone('America/Toronto');
+
+function getActiveSockets() {
+    $cmd = "ss -ant state established '( sport = :80 or sport = :443 )'";
+    $output = shell_exec($cmd);
+    $lines = explode("\n", trim($output));
+    $sockets = [];
+	$trapped = 0;
+    
+    $tarpitDataDir = '/var/www/html/.Data/TarPit/';
+
+    for ($i = 1; $i < count($lines); $i++) {
+        if (empty($lines[$i])) continue;
+        $columns = preg_split('/\s+/', trim($lines[$i]));
+        $total_cols = count($columns);
+        if ($total_cols < 4) continue;
+        
+        if (strpos($columns[$total_cols - 1], ':') !== false) {
+            $peerRaw = $columns[$total_cols - 1];
+        } else {
+            $peerRaw = $columns[$total_cols - 2];
+        }
+        
+        $peerClean = preg_replace('/^\[::ffff:|\]|\[/', '', $peerRaw);
+        $lastColon = strrpos($peerClean, ':');
+        
+        $peerIP = substr($peerClean, 0, $lastColon);
+        $peerPort = substr($peerClean, $lastColon + 1);
+
+        if (strpos($peerIP, '192.168.201.') === 0) continue;
+        if (strpos($peerIP, $_SERVER['REMOTE_ADDR']) === 0) continue;
+
+        // Initialize detailed threat defaults
+        $page = 'Unknown/Idle';
+        $method = 'GET';
+        $has_post = false;
+        $has_cookies = false;
+        $has_files = false;
+        $user_agent = 'Unknown Agent';
+
+        $jsonFilePath = $tarpitDataDir . $peerIP . '_' . $peerPort . '.vars.json';
+        
+        if (file_exists($jsonFilePath)) {
+            $jsonData = json_decode(file_get_contents($jsonFilePath), true);
+            if ($jsonData) {
+                // Extract Core Server Variables
+                if (isset($jsonData['_SERVER']['REQUEST_URI'])) {
+                    $page = $jsonData['_SERVER']['REQUEST_URI'];
+#                    if (!empty($jsonData['_SERVER']['QUERY_STRING'])) {
+#                        $page .= '?' . $jsonData['_SERVER']['QUERY_STRING'];
+#                    }
+                }
+                $method = isset($jsonData['_SERVER']['REQUEST_METHOD']) ? $jsonData['_SERVER']['REQUEST_METHOD'] : 'GET';
+                $user_agent = isset($jsonData['_SERVER']['HTTP_USER_AGENT']) ? $jsonData['_SERVER']['HTTP_USER_AGENT'] : 'Unknown';
+
+                // Interrogate Payload Payload Metrics
+                $has_post = !empty($jsonData['_POST']);
+                $has_cookies = !empty($jsonData['_COOKIE']);
+                $has_files = !empty($jsonData['_FILES']);
+            }
+			$sockets[] = [
+				'ip' => $peerIP,
+				'port' => $peerPort,
+				'page' => $page,
+				'method' => $method,
+				'has_post' => $has_post,
+				'has_cookies' => $has_cookies,
+				'has_files' => $has_files,
+				'user_agent' => $user_agent
+			];
+		}
+    }
+    return $sockets;
+}
+$active_sockets = getActiveSockets();
+$conn_count = count($active_sockets);
 
 // --- Step 1: Index the Secondary File (Keep as-is for fast lookups) ---
 $durationIndex = [];
@@ -98,7 +187,11 @@ if (file_exists('/var/www/html/.Data/TarPit_Durations.json')) {
 			$wrkwire_bytes=0;
 			$wrkStatus="";
 			if (isset($row['status'])) { if ($row['status'] != "Trapped") { $durationIndex[$row['session_id']]['status'] = '-' . $row['status']; } }
-			if (isset($row['duration_seconds'])) { $durationIndex[$row['session_id']]['seconds'] = (int)$row['duration_seconds']; }
+			if (isset($row['duration_seconds'])) { 
+				if ( (int)$row['duration_seconds'] < 21600 ) {
+					$durationIndex[$row['session_id']]['seconds'] = (int)$row['duration_seconds']; 
+				}
+			}
 			if (isset($row['wire_bytes']))       { $durationIndex[$row['session_id']]['wire_bytes'] = (int)$row['wire_bytes']; }
 			#var_dump($row);
 			#echo "<br />";
@@ -126,7 +219,8 @@ $isptime = [];
 $ispbytes = [];
 $hourly_trend = []; // Timeline structure
 $daily_trend = []; // Timeline structure
-$totalwasted = 0;
+$totalwastedtime = 0;
+$totalwastedbytes = 0;
 $firstHit=null;
 $firstHitString = "";
 
@@ -138,15 +232,37 @@ for ($d = 29; $d >= 0; $d--) {
     $date = new DateTime("-$d days", $timezone);
     $daily_trend[$date->format('Y-m-d')] = 0;
 }
+
+// Rolling 24h in 30-minute slots: trapped vs released (PitFull) plus peak Apache threads
+$slot_minutes   = 30;
+$slot_count     = 48;
+$slot_trapped   = [];
+$slot_released  = [];
+$slot_peak      = [];
+$slot_labels    = [];
+$slot_ips       = [];   // slot => ip => ['t'=>trapped,'r'=>released]
+$ip_meta        = [];   // ip => 'Country / ISP'
+$slotStart = (int)(floor(time() / ($slot_minutes * 60)) * ($slot_minutes * 60)) - (($slot_count - 1) * $slot_minutes * 60);
+$slotCutoff = '';
+for ($sIdx = 0; $sIdx < $slot_count; $sIdx++) {
+    $slotDt = (new DateTime('@' . ($slotStart + $sIdx * $slot_minutes * 60)))->setTimezone($timezone);
+    $slotKey = $slotDt->format('Y-m-d H:i');
+    if ($sIdx === 0) { $slotCutoff = $slotKey; }
+    $slot_trapped[$slotKey]  = 0;
+    $slot_released[$slotKey] = 0;
+    $slot_peak[$slotKey]     = null;
+    $slot_labels[$slotKey]   = $slotDt->format('H:i');
+}
 if (file_exists($log_file)) {
-    $handle = fopen($log_file, "r");
+    #$handle = fopen($log_file, "r");
+	$handle = popen("tac " . escapeshellarg($log_file), 'r');
     if ($handle) {
         while (($line = fgets($handle)) !== false) {
             $data = json_decode($line, true);
             if (!$data) continue;
 
 			$referrer = $data['referrer'] ?? 'Unknown';
-			if ($bad_bots == 'BadBots' &&  $referrer !== "Bad Bot") {
+			if ($bad_bots == 'BadBots' && !str_ends_with($referrer, "Bad Bot")) {
                 continue;
             }
 
@@ -176,10 +292,20 @@ if (file_exists($log_file)) {
 					$data['duration_seconds'] = $durationIndex[$data["session_id"]]['seconds'] ?? null; 
 					$data['status']           = $durationIndex[$data["session_id"]]['status'] ?? null; 
 				} else {
+					$InPit=false;
+					for ($iCtr = 0; $iCtr < count($active_sockets); $iCtr++) {
+						if ($active_sockets[$iCtr]["ip"] == $data['ip_address']) { $InPit=true; }
+					}
+
 					// Elegant fallback tracking for bots currently listening to Rick Astley in real time
 					$data['wire_bytes'] = 0; 
-					$data['duration_seconds'] = time() - strtotime($data['timestamp']); 
-					$data['status']           = '-In Pit';
+					if ( $InPit ) {
+						$data['duration_seconds'] = null; 
+						$data['status']           = 'In Pit';
+					} else {
+						$data['duration_seconds'] = null; 
+						$data['status']           = 'Escaped';
+					}
 					#echo time();
 					#echo "<br />";
 					#echo $data['timestamp']; 
@@ -206,12 +332,12 @@ if (file_exists($log_file)) {
             $targettime[$t] = ($targettime[$t] ?? 0) + 1;
 
 			if (array_key_exists('duration_seconds',$data) ) { 
-				$totalwasted += ($data['duration_seconds'] ?? 0); 
+				$totalwastedtime += ($data['duration_seconds'] ?? 0); 
 				$targettime[$t] = ($targettime[$t] ?? 0) + ($data['duration_seconds'] ?? 0); 
 				$isptime[$i] = ($isptime[$i] ?? 0) + ($data['duration_seconds'] ?? 0); 
 			}
 			if (array_key_exists('wire_bytes',$data) ) { 
-				$totalwasted += ($data['wire_bytes'] ?? 0); 
+				$totalwastedbytes += ($data['wire_bytes'] ?? 0); 
 				$targetbytes[$t] = ($targetbytes[$t] ?? 0) + ($data['wire_bytes'] ?? 0); 
 				$ispbytes[$i] = ($ispbytes[$i] ?? 0) + ($data['wire_bytes'] ?? 0); 
 			}
@@ -228,10 +354,58 @@ if (file_exists($log_file)) {
                 if (isset($daily_trend[$date_key])) {
                     $daily_trend[$date_key]++;
                 }
+
+                // Trapped vs released + peak ApacheThreads per 30-minute slot
+                if (strlen($data['timestamp']) >= 16 && substr($data['timestamp'], 0, 16) >= $slotCutoff) {
+                    $minute   = (int)substr($data['timestamp'], 14, 2);
+                    $slot_key = substr($data['timestamp'], 0, 13) . ':' . ($minute < $slot_minutes ? '00' : '30');
+                    if (isset($slot_trapped[$slot_key])) {
+                        $wasReleased = filter_var($data['PitFull'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                        if ($wasReleased) {
+                            $slot_released[$slot_key]++;
+                        } else {
+                            $slot_trapped[$slot_key]++;
+                        }
+                        $slotIp = $data['ip_address'] ?? 'Unknown';
+                        if (!isset($slot_ips[$slot_key][$slotIp])) { $slot_ips[$slot_key][$slotIp] = ['t' => 0, 'r' => 0]; }
+                        $slot_ips[$slot_key][$slotIp][$wasReleased ? 'r' : 't']++;
+                        if (!isset($ip_meta[$slotIp])) {
+                            $ip_meta[$slotIp] = ($data['country'] ?? '?') . ' / ' . ($data['isp'] ?? '?');
+                        }
+                        if (isset($data['ApacheThreads']) && is_numeric($data['ApacheThreads'])) {
+                            $threads = (int)$data['ApacheThreads'];
+                            if ($slot_peak[$slot_key] === null || $threads > $slot_peak[$slot_key]) {
+                                $slot_peak[$slot_key] = $threads;
+                            }
+                        }
+                    }
+                }
             }
         }
         fclose($handle);
     }
+}
+
+// Top 3 source IPs per slot (for tooltips) and the busiest slot's top 10 (for the table)
+$slot_top_ips = [];
+$busiest_slot = null;
+$busiest_total = 0;
+foreach (array_keys($slot_trapped) as $sk) {
+    $ips = $slot_ips[$sk] ?? [];
+    uasort($ips, fn($a, $b) => ($b['t'] + $b['r']) <=> ($a['t'] + $a['r']));
+    $row = [];
+    foreach (array_slice($ips, 0, 3, true) as $ipAddr => $c) {
+        $row[] = [$ipAddr, $c['t'] + $c['r'], $ip_meta[$ipAddr] ?? ''];
+    }
+    $slot_top_ips[] = $row;
+    $slotTotal = $slot_trapped[$sk] + $slot_released[$sk];
+    if ($slotTotal > $busiest_total) { $busiest_total = $slotTotal; $busiest_slot = $sk; }
+}
+$busiest_ips = [];
+if ($busiest_slot !== null) {
+    $busiest_ips = $slot_ips[$busiest_slot] ?? [];
+    uasort($busiest_ips, fn($a, $b) => ($b['t'] + $b['r']) <=> ($a['t'] + $a['r']));
+    $busiest_ips = array_slice($busiest_ips, 0, 10, true);
 }
 
 sort($available_hosts);
@@ -253,7 +427,8 @@ $top_targetbytes = array_slice($targetbytes, 0, 20);
 $top_isps = array_slice($isps, 0, 10);
 $top_isptime = array_slice($isptime, 0, 10);
 $top_ispbytes = array_slice($ispbytes, 0, 10);
-$recent_hits = array_slice(array_reverse($entries), 0, 300);
+#$recent_hits = array_slice(array_reverse($entries), 0, 500);
+$recent_hits = array_slice($entries, 0, 500);
 
 function formatTarpitBytes(int $bytes, int $precision = 2): string {
     if ($bytes <= 0) {
@@ -272,7 +447,6 @@ function formatTarpitBytes(int $bytes, int $precision = 2): string {
     
     return round($calculatedValue, $precision) . ' ' . $units[$index];
 }
-
 ?>
 <div class="header-container">
     <!-- Left Column: Branding, Metrics, and Export Actions -->
@@ -280,14 +454,14 @@ function formatTarpitBytes(int $bytes, int $precision = 2): string {
         <div class="title-area">
             <h1>🦊 TarPit Threat Intel</h1>
             <div class="counter-badge" title="Total trapped connection requests for this view">
-                Since <?= $firstHitString ?> - <?= number_format($total_counter) ?> Caught
+                Since <?= $firstHitString ?> - <?= number_format($total_counter) ?> Caught<br />
                 <?php
-                    if ( $totalwasted > 5000 ) {
-                        echo number_format($totalwasted / 60 / 60) . " Hours Wasted";
+                    if ( $totalwastedtime > 5000 ) {
+                        echo number_format($totalwastedtime / 60 / 60) . " Hours Wasted";
                     } else {
-                        echo number_format($totalwasted / 60) . " Minutes Wasted";
+                        echo number_format($totalwastedtime / 60) . " Minutes Wasted";
                     }
-                ?>
+                ?><br /><?= $conn_count ?> Currently Trapped 
             </div>
         </div>
         
@@ -298,7 +472,15 @@ function formatTarpitBytes(int $bytes, int $precision = 2): string {
             <a href="/TarPitSTIX.php?range=24h" target="_blank" class="btn-stix">24 Hours</a>
             <a href="/TarPitSTIX.php?range=30d" target="_blank" class="btn-stix">30 Days</a>
         </div>
-    </div>
+        <!-- GitHub Repository Link Upgrade -->
+        <div class="export-group">
+            <span class="export-label">Repository:</span>
+            <a href="https://github.com" target="_blank" class="btn-github">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" style="vertical-align: text-bottom;"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82A7.933 7.933 0 0 0 8 4.66c-.68.003-1.36.093-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.16.73.72.82 1.13.16.45.68 1.35 3.12.88.01.47.01.84.01.93 0 .22-.16.47-.55.38A8.013 8.013 0 0 1 0 8c0-4.42 3.58-8 8-8z"/></svg>
+                View on GitHub
+            </a>
+        </div>
+	</div>
     
 	<!-- Right Column: All Filters and Controls -->
 	<div class="filter-section">
@@ -440,9 +622,41 @@ function bringBannerToFront() {
                 <canvas id="dateChart"></canvas>
             </div>
         </div>
+        <div class="card full-width">
+            <h2>Trapped vs Released &amp; Peak Apache Threads (Last 24 Hours)</h2>
+            <div style="height: 260px; position: relative;">
+                <canvas id="threadChart"></canvas>
+            </div>
+<!--
+            <?php if ($busiest_slot !== null): ?>
+            <h2 style="margin-top: 1.5rem; font-size: 1rem;">Top Sources in Busiest Slot (<?= htmlspecialchars($busiest_slot) ?>, <?= number_format($busiest_total) ?> hits)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>IP Address</th>
+                        <th>Country / ISP</th>
+                        <th class="text-right">Trapped</th>
+                        <th class="text-right">Released</th>
+                        <th class="text-right">Share of Slot</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($busiest_ips as $bIp => $bc): ?>
+                    <tr>
+                        <td><code><?= htmlspecialchars($bIp) ?></code></td>
+                        <td><?= htmlspecialchars($ip_meta[$bIp] ?? '') ?></td>
+                        <td class="text-right"><?= number_format($bc['t']) ?></td>
+                        <td class="text-right"><?= number_format($bc['r']) ?></td>
+                        <td class="text-right"><?= round(($bc['t'] + $bc['r']) / $busiest_total * 100) ?>%</td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php endif; ?>
+-->
+        </div>
 
     </div>
-
     <div class="card">
         <h2>Latest Interceptions</h2>
         <table>
@@ -482,8 +696,11 @@ function bringBannerToFront() {
 						</td>
 						<td class="text-right"><?php
 							if ( array_key_exists('duration_seconds',$hit) ) {
-								echo number_format($hit['duration_seconds']);
-								echo $hit['status'];
+								if ( is_null($hit['duration_seconds']) ) {
+									echo $hit['status'];
+								} else {
+									echo number_format($hit['duration_seconds']);
+								}
 							} else {
 								echo "&nbsp;";
 							} ?>
@@ -724,6 +941,73 @@ function bringBannerToFront() {
                 plugins: { legend: { display: false } },
                 scales: {
                     y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+
+        // 7. Trapped vs Released + peak Apache threads (30-minute slots)
+        const slotTopIps = <?= json_encode($slot_top_ips) ?>;
+        new Chart(document.getElementById('threadChart'), {
+            type: 'bar',
+            data: {
+                labels: <?= json_encode(array_values($slot_labels)) ?>,
+                datasets: [
+                    {
+                        type: 'line',
+                        label: 'Peak Apache Threads',
+                        data: <?= json_encode(array_values($slot_peak)) ?>,
+                        borderColor: '#38bdf8',
+                        backgroundColor: '#38bdf8',
+                        yAxisID: 'y1',
+                        tension: 0.3,
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        spanGaps: true,
+                        order: 0
+                    },
+                    {
+                        label: 'Trapped',
+                        data: <?= json_encode(array_values($slot_trapped)) ?>,
+                        backgroundColor: '#10b981',
+                        stack: 'bots',
+                        yAxisID: 'y',
+                        order: 1
+                    },
+                    {
+                        label: 'Released (404)',
+                        data: <?= json_encode(array_values($slot_released)) ?>,
+                        backgroundColor: '#fbbf24',
+                        stack: 'bots',
+                        yAxisID: 'y',
+                        order: 1
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: true },
+                    tooltip: {
+                        callbacks: {
+                            afterBody: function(items) {
+                                const top = slotTopIps[items[0].dataIndex] || [];
+                                if (!top.length) return [];
+                                return ['', 'Top sources:'].concat(
+                                    top.map(r => '  ' + r[0] + ' x' + r[1] + (r[2] ? ' (' + r[2] + ')' : ''))
+                                );
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { stacked: true, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 24 } },
+                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0 },
+                         title: { display: true, text: 'Bots per 30 min' } },
+                    y1: { position: 'right', beginAtZero: true, ticks: { precision: 0 },
+                          grid: { drawOnChartArea: false },
+                          title: { display: true, text: 'Peak Apache threads' } }
                 }
             }
         });
