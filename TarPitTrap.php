@@ -33,7 +33,7 @@ if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
 }
 
 # Local machines and legit crawlers never end up in the pit
-if ( $subnet !== "192.168.201" and $subnet !== "10.8.0" and $subnet !== "38.117.75" and $subnet !== "10.0.2" and $subnet !== "66.249.65" and $subnet !== "40.77.167" and $subnet !== "157.55.39" and $subnet !== "207.46.13" and $subnet !== "52.167.144" ) {
+if ( $subnet !== "192.168.201" and $subnet !== "208.68.34" and $subnet !== "10.8.0" and $subnet !== "38.117.75" and $subnet !== "10.0.2" and $subnet !== "66.249.65" and $subnet !== "40.77.167" and $subnet !== "157.55.39" and $subnet !== "207.46.13" and $subnet !== "52.167.144" ) {
 	$target_cache_key = "tarpit_master_hot_targets";
 	$time_window = 60;
 	$max_hits = 4;

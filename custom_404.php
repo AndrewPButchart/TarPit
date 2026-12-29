@@ -23,7 +23,8 @@ if ( $CoinFlip >= 5 ) {
 	echo "</head><body>";
 	echo "<h1>404 Not Found</h1>";
 	echo "<p>The requested URL was not found on this server.</p>";
-	if ( $_SERVER["HTTP_HOST"] == "www.floatingbear.ca" ) {
+
+	if ( ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? 'bork.com') == "www.floatingbear.ca" ) {
 		echo "<hr>";
 		echo "If you are looking for the old sailing files they are can be found <a href='/sailingfiles/index.html'>Here</a> - Or you can go to <a href='/'>the home page</a> that has pretty camera pictures if you like";
 		echo "<hr>";

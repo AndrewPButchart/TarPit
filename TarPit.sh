@@ -176,11 +176,10 @@ if [ "$(date +%H)" = "03xxx" ]; then      # date-based retention only needs one 
 		TS="timestamp"; [ "$NAME" = "TarPit_Durations" ] && TS="timestamp_start"
 		echo "$(date +"%Y-%m-%d %H:%M:%S") - Archive and purge ${NAME}"
 		sync "/var/www/html/.Data/"
-		# 1. lines older than the cutoff are appended to one archive file per day
 		jq -r --argjson cutoff "$CUTOFF" --arg ts "$TS" 'select((.[$ts] | sub(" "; "T") + "Z" | fromdateiso8601) < $cutoff) | .[$ts][0:10] + "\t" + tojson' "$SRC" \
 			| awk -F'\t' -v dir="$ARCHIVE_DIR" -v name="$NAME" '{print $2 >> (dir "/" name "_" $1 ".json")}'
-		# 2. everything newer stays live, validated by Sweetums as before
-		jq -c --argjson cutoff "$CUTOFF" --arg ts "$TS" 'select((.[$ts] | sub(" "; "T") + "Z" | fromdateiso8601) >= $cutoff)' "$SRC" | "${wrkBinPath}/../utility/Sweetums.sh" "$SRC" 2>> "${wrkBinPath}/../utility/logs/Sweetums.log"
+
+		jq -c --argjson cutoff "$CUTOFF" --arg ts "$TS" 'select((.[$ts] | sub(" "; "T") + "Z" | fromdateiso8601) >= $cutoff)' "${SRC}" > "${SRC}.temp" && mv "${SRC}.temp" "${SRC}";
 		chmod 666 "$SRC"; chown www-data:www-data "$SRC"
 	done
 	# compress finished days; no -f, so an existing .gz is never overwritten
@@ -188,27 +187,43 @@ if [ "$(date +%H)" = "03xxx" ]; then      # date-based retention only needs one 
 fi
 
 # Purge the TarPit files
+function PurgeTarPit() { (
+	echo -n "Checking: ${1} - ";
+	INPUT_FILE=${1};
+	CUTOFF=${2};
+	TimeField=${3};
+
+	# Check if any records are older than the cutoff
+	HAS_OLD=$(jq -r --arg cutoff "$CUTOFF" --arg field "$TimeField" 'select(.[$field] < $cutoff) | .[$field]' "$INPUT_FILE" | head -n 1)
+
+	if [[ -n "$HAS_OLD" ]]; then
+		TMP_FILE="${INPUT_FILE}.tmp"
+		echo -n "Purging entries older than $CUTOFF and sorting... "
+
+		# Slurp (-s) the file, filter out old entries, sort by ${TimeField}, and output compact JSON (-c)
+		jq -s -c --arg cutoff "$CUTOFF" --arg field "$TimeField" \
+			'map(select(.[$field] >= $cutoff)) | sort_by(.[$field]) | .[]' \
+			"$INPUT_FILE" | tail -n 20000 > "$TMP_FILE"
+		
+		# Atomically replace the old file
+		chmod 666 "${TMP_FILE}";
+		chown www-data:www-data "${TMP_FILE}";
+		mv "${TMP_FILE}" "${INPUT_FILE}";
+		echo "Done.";
+	else
+		echo "No entries older than $CUTOFF found. Nothing changed.";
+	fi
+) }
+
 wrkLines=$( cat "/var/www/html/.Data/TarPit.json" | wc -l);
 if (( ${wrkLines} > 30000 )); then
 	echo "$(date +"%Y-%m-%d %H:%M:%S") - Purge Old Data";
-	# Calculate the cutoff timestamp for 1 month ago (in seconds)
-	CUTOFF=$(date -d "1 month ago 00:00:00" +%s)
-	sync "/var/www/html/.Data/";
-	jq -c --argjson cutoff "$CUTOFF" 'select((.timestamp | sub(" "; "T") + "Z" | fromdateiso8601) >= $cutoff)' "/var/www/html/.Data/TarPit.json" | tail -n 20000 | "${wrkBinPath}/../utility/Sweetums.sh" "/var/www/html/.Data/TarPit.json" 2>> "${wrkBinPath}/../utility/logs/Sweetums.log";
-	chmod 666 "/var/www/html/.Data/TarPit.json"
-	chown www-data:www-data "/var/www/html/.Data/TarPit.json"
-	#
-	sync "/var/www/html/.Data/";
-	jq -c --argjson cutoff "$CUTOFF" 'select((.timestamp | sub(" "; "T") + "Z" | fromdateiso8601) >= $cutoff)' "/var/www/html/.Data/TarPit_404.json" | tail -n 20000 | "${wrkBinPath}/../utility/Sweetums.sh" "/var/www/html/.Data/TarPit_404.json" 2>> "${wrkBinPath}/../utility/logs/Sweetums.log";
-	chmod 666 "/var/www/html/.Data/TarPit_404.json"
-	chown www-data:www-data "/var/www/html/.Data/TarPit_404.json"
-	#
-	sync "/var/www/html/.Data/";
-	jq -c --argjson cutoff "$CUTOFF" 'select((.timestamp_start | sub(" "; "T") + "Z" | fromdateiso8601) >= $cutoff)' "/var/www/html/.Data/TarPit_Durations.json" | tail -n 20000 | "${wrkBinPath}/../utility/Sweetums.sh" "/var/www/html/.Data/TarPit_Durations.json" 2>> "${wrkBinPath}/../utility/logs/Sweetums.log";
-	chmod 666 "/var/www/html/.Data/TarPit_Durations.json"
-	chown www-data:www-data "/var/www/html/.Data/TarPit_Durations.json"
 
-	#
+	CUTOFF=$(date -d "1 month ago" "+%Y-%m-%d %H:%M:%S")
+	PurgeTarPit "/var/www/html/.Data/TarPit.json"           "${CUTOFF}" "timestamp";
+	PurgeTarPit "/var/www/html/.Data/TarPit_404.json"       "${CUTOFF}" "timestamp";
+	PurgeTarPit "/var/www/html/.Data/TarPit_Durations.json" "${CUTOFF}" "timestamp_end";
+
 fi
 # purge the subnet folder for anyting over 5 days old to reduce creep and to ensure fresh geographic information
 sync /var/www/html/.Data/TarPit/
